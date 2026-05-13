@@ -237,7 +237,34 @@
   border: 1px solid #c5221f;
 }
 .fn-card__btn--danger:hover { background: #fce8e6; }
-
+.fn-card__icon {
+  background: transparent;
+  border: 1px solid #dadce0;
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  color: #202124;
+}
+.fn-card__icon:hover { background: #f1f3f4; }
+.fn-card__icon--danger {
+  color: #c5221f;
+  border-color: #f5c2c0;
+}
+.fn-card__icon--danger:hover { background: #fce8e6; }
+.fn-card__chip {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #f1f3f4;
+  color: #3c4043;
+  margin-right: 4px;
+}
+.fn-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
 .fn-card--pinned {
   background: #fffbea;
   border-color: #f6d365;

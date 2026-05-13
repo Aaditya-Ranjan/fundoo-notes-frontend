@@ -3,15 +3,15 @@ import {
   getAllNotes,
   createNote,
   updateNote,
-  deleteNote
+  deleteNote,
+  togglePin,
+  toggleArchive,
+  trashNote,
+  restoreNote
 } from '../services/noteService';
 import { extractServerMessage } from '../utils/validators';
 
-// Custom hook that owns the notes list state. Dashboard pages call this
-// once and get { notes, loading, error, refresh, add, edit, remove }.
-// Keeping this logic out of components makes the components much smaller
-// and lets us share the same behavior across pages later.
-export default function useNotes() {
+export default function useNotes(fetcher = getAllNotes) {
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -20,8 +20,7 @@ export default function useNotes() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await getAllNotes();
-      // Tolerate both `data` (array) and `data.notes` (wrapped).
+      const { data } = await fetcher();
       const list = Array.isArray(data) ? data : data?.notes || data?.content || [];
       setNotes(list);
     } catch (err) {
@@ -29,7 +28,7 @@ export default function useNotes() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fetcher]);
 
   useEffect(() => {
     refresh();
@@ -37,8 +36,6 @@ export default function useNotes() {
 
   const add = useCallback(async (payload) => {
     const { data } = await createNote(payload);
-    // Optimistically prepend the new note so the user sees feedback even
-    // before the next refresh.
     if (data) {
       setNotes((prev) => [data, ...prev]);
     } else {
@@ -56,5 +53,44 @@ export default function useNotes() {
     setNotes((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
-  return { notes, loading, error, refresh, add, edit, remove, setNotes };
+  // ---- per-note actions ----
+
+  const pin = useCallback(async (note) => {
+    await togglePin(note);
+    setNotes((prev) =>
+      prev.map((n) => (n.id === note.id ? { ...n, pinned: !n.pinned } : n))
+    );
+  }, []);
+
+  const archive = useCallback(async (note) => {
+    await toggleArchive(note);
+    // toggling archive should remove the note from whatever list it
+    // is currently in. The caller can refresh if needed.
+    setNotes((prev) => prev.filter((n) => n.id !== note.id));
+  }, []);
+
+  const trash = useCallback(async (note) => {
+    await trashNote(note.id);
+    setNotes((prev) => prev.filter((n) => n.id !== note.id));
+  }, []);
+
+  const restore = useCallback(async (note) => {
+    await restoreNote(note.id);
+    setNotes((prev) => prev.filter((n) => n.id !== note.id));
+  }, []);
+
+  return {
+    notes,
+    loading,
+    error,
+    refresh,
+    add,
+    edit,
+    remove,
+    pin,
+    archive,
+    trash,
+    restore,
+    setNotes
+  };
 }
