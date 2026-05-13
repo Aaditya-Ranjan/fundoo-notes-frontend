@@ -6,17 +6,7 @@ import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
 import ForgotPasswordPage from '../pages/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/ResetPasswordPage';
-
-// Tiny placeholder used until the dashboard feature branch is merged.
-// Once feature/dashboard lands, this file is replaced.
-function DashboardPlaceholder() {
-  return (
-    <div style={{ padding: 32 }}>
-      <h2>Dashboard</h2>
-      <p>The dashboard page is added by the feature/dashboard branch.</p>
-    </div>
-  );
-}
+import DashboardPage from '../pages/DashboardPage';
 
 function NotFound() {
   return (
@@ -30,24 +20,21 @@ function NotFound() {
 function AppRoutes() {
   return (
     <Routes>
-      {/* root - go where the token says */}
       <Route
         path="/"
         element={<Navigate to={isAuthenticated() ? '/dashboard' : '/login'} replace />}
       />
 
-      {/* public routes */}
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-      {/* protected routes */}
       <Route
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <DashboardPlaceholder />
+            <DashboardPage />
           </ProtectedRoute>
         }
       />
