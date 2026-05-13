@@ -1,6 +1,19 @@
 import NoteCard from './NoteCard';
 
-function NoteList({ notes, loading, error, emptyMessage, onEdit, onDelete, renderActions }) {
+function NoteList({
+  notes,
+  loading,
+  error,
+  emptyMessage,
+  onEdit,
+  onDelete,
+  onPin,
+  onArchive,
+  onTrash,
+  onRestore,
+  onDeleteForever,
+  renderActions
+}) {
   if (loading) {
     return <p className="fn-empty">Loading notes...</p>;
   }
@@ -19,6 +32,11 @@ function NoteList({ notes, loading, error, emptyMessage, onEdit, onDelete, rende
           note={note}
           onEdit={onEdit}
           onDelete={onDelete}
+          onPin={onPin}
+          onArchive={onArchive}
+          onTrash={onTrash}
+          onRestore={onRestore}
+          onDeleteForever={onDeleteForever}
           renderActions={renderActions}
         />
       ))}
