@@ -12,6 +12,8 @@ function NoteList({
   onTrash,
   onRestore,
   onDeleteForever,
+  onReminderChanged,
+  onLabelsChanged,
   renderActions
 }) {
   if (loading) {
@@ -37,6 +39,8 @@ function NoteList({
           onTrash={onTrash}
           onRestore={onRestore}
           onDeleteForever={onDeleteForever}
+          onReminderChanged={onReminderChanged}
+          onLabelsChanged={onLabelsChanged}
           renderActions={renderActions}
         />
       ))}

@@ -1,9 +1,14 @@
 import { useState } from 'react';
+import LabelModal from './LabelModal';
+import ReminderPicker from './ReminderPicker';
 
-// Reusable note card. The parent controls what each button actually
-// does by passing handlers via `renderActions`. If `renderActions` is
-// not supplied, the default action set is shown (pin / archive / trash
-// / edit / delete).
+// Reusable note card. By this point in the project history it can:
+//   - inline edit (title + description)
+//   - pin / unpin
+//   - archive / unarchive
+//   - move to trash, restore, delete forever
+//   - manage labels via the LabelModal
+//   - set / clear a reminder via the ReminderPicker
 function NoteCard({
   note,
   onEdit,
@@ -13,11 +18,15 @@ function NoteCard({
   onTrash,
   onRestore,
   onDeleteForever,
+  onReminderChanged,
+  onLabelsChanged,
   renderActions
 }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(note.title || '');
   const [description, setDescription] = useState(note.description || '');
+  const [labelModalOpen, setLabelModalOpen] = useState(false);
+  const [reminderOpen, setReminderOpen] = useState(false);
 
   const handleSave = async () => {
     if (onEdit) {
@@ -35,31 +44,23 @@ function NoteCard({
   const defaultActions = (
     <>
       {onPin && (
-        <button
-          className="fn-card__icon"
-          title={note.pinned ? 'Unpin' : 'Pin'}
-          onClick={() => onPin(note)}
-        >
+        <button className="fn-card__icon" onClick={() => onPin(note)}>
           {note.pinned ? 'Unpin' : 'Pin'}
         </button>
       )}
       {onArchive && (
-        <button
-          className="fn-card__icon"
-          title={note.archived ? 'Unarchive' : 'Archive'}
-          onClick={() => onArchive(note)}
-        >
+        <button className="fn-card__icon" onClick={() => onArchive(note)}>
           {note.archived ? 'Unarchive' : 'Archive'}
         </button>
       )}
+      <button className="fn-card__icon" onClick={() => setReminderOpen(true)}>
+        Reminder
+      </button>
+      <button className="fn-card__icon" onClick={() => setLabelModalOpen(true)}>
+        Labels
+      </button>
       {onTrash && (
-        <button
-          className="fn-card__icon"
-          title="Move to trash"
-          onClick={() => onTrash(note)}
-        >
-          Trash
-        </button>
+        <button className="fn-card__icon" onClick={() => onTrash(note)}>Trash</button>
       )}
       {onEdit && (
         <button className="fn-card__icon" onClick={() => setEditing(true)}>Edit</button>
@@ -138,6 +139,19 @@ function NoteCard({
           </div>
         </>
       )}
+
+      <LabelModal
+        open={labelModalOpen}
+        note={note}
+        onClose={() => setLabelModalOpen(false)}
+        onChanged={onLabelsChanged}
+      />
+      <ReminderPicker
+        open={reminderOpen}
+        note={note}
+        onClose={() => setReminderOpen(false)}
+        onChanged={onReminderChanged}
+      />
     </article>
   );
 }
